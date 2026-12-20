@@ -113,7 +113,7 @@
                             :key="`${rowIndex}-${colIndex}`"
                             @click="selectedCellIndex = colIndex"
                             class="cell input-cell"
-                            :class="{ active: colIndex === 0 || row.cells.some(value => value !== ''), selected: colIndex === selectedCellIndex }"
+                            :class="{ active: colIndex === 0 || row.cells.some(value => value !== ''), selected: colIndex === selectedCellIndex, 'notes-selected': notesMode && colIndex === selectedCellIndex }"
                             tabindex="-1"
                           >
                             <div v-if="cell !== ''" class="cell-digit">{{ cell }}</div>
@@ -1344,7 +1344,8 @@ export default {
       let left;
 
       const stats = this.guesses.map((g, idx) => {
-        if (g.guess.join('') === this.goal.guess.join('')) {
+        let gNum = g.guess.join('')
+        if (gNum === this.goal.guess.join('')) {
           if (idx === 0) {
             badges.push('luck_max')
           } else if (available.length >= 4) {
@@ -1359,7 +1360,7 @@ export default {
             let { week, month } = this.completesSet(this.day)
             if (week) badges.push('sprint')
             if (month) badges.push('marathon')
-            if (!this.completedPuzzles.includes(this.day) && this.completedPuzzles.length + 1 % 100 === 0) badges.push('nerdle_overtime')
+            if ((this.completedPuzzles.indexOf(this.day)+1) % 100 === 0) badges.push('nerdle_overtime')
           }
         } else {
           let correct = 0
@@ -1399,7 +1400,7 @@ export default {
         const correct = g.tags.filter(t => this.goal.tags.includes(t)).length
         if (idx === 0 && correct / total >= 0.5) badges.push('strong_start')
         available = available.filter(num => {
-          return trueSet.isSubsetOf(this.tagMap[num]) && falseSet.isDisjointFrom(this.tagMap[num])
+          return num != gNum && trueSet.isSubsetOf(this.tagMap[num]) && falseSet.isDisjointFrom(this.tagMap[num])
         })
         if (idx === 0 && available.length === 1 && this.guesses.length > 1) badges.push('gold_start')
         return { correct, total, available }
@@ -1960,6 +1961,11 @@ button {
   box-shadow: none !important;
   background: rgba(255, 255, 255, 0.04) !important;
   color: #f5f7fa !important;
+}
+
+.input-cell.notes-selected {
+  outline: 1px dotted var(--theme-primary);
+  outline-offset: -5px;
 }
 
 .notes-grid {
