@@ -1965,6 +1965,7 @@ button {
 
 .input-cell.notes-selected {
   outline: 1px dotted var(--theme-primary);
+  transition: border-color 0.2s ease;
   outline-offset: -5px;
 }
 
