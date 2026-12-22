@@ -1360,7 +1360,11 @@ export default {
             let { week, month } = this.completesSet(this.day)
             if (week) badges.push('sprint')
             if (month) badges.push('marathon')
-            if ((this.completedPuzzles.indexOf(this.day)+1) % 100 === 0) badges.push('nerdle_overtime')
+            if (this.completedPuzzles.includes(this.day)) {
+              if ((this.completedPuzzles.indexOf(this.day)+1) % 100 === 0) badges.push('nerdle_overtime')
+            } else {
+              if ((this.completedPuzzles.length+1) % 100 === 0) badges.push('nerdle_overtime')
+            }  
           }
         } else {
           let correct = 0
