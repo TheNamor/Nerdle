@@ -11,7 +11,7 @@
       @input="newUpdate = $event"
     >
       A new Nerdle update is available. Refresh the page and log back in to save your progress.
-      <v-btn text rounded outlined small class="ml-2" @click="refreshAfterUpdate">Refresh and log in</v-btn>
+      <v-btn text rounded outlined small class="ml-2" :loading="refreshingForUpdate" :disabled="refreshingForUpdate" @click="refreshAfterUpdate">Refresh and log in</v-btn>
     </v-alert>
 
     <v-alert
@@ -357,6 +357,7 @@ import seedrandom from 'seedrandom'
 import example from "./assets/example.png"
 import tagMap from '@/assets/tagMap.json'
 import { getSummary, savePuzzle, getPuzzle, saveTheme } from '@/data'
+import { updateServiceWorker } from './registerServiceWorker'
 import Login from '@/components/Login.vue'
 
 export default {
@@ -538,6 +539,7 @@ export default {
       tutorialDialog: false,
       copied: false,
       newUpdate: false,
+      refreshingForUpdate: false,
       isOffline: !navigator.onLine,
       offlineDismissed: false,
       completedPuzzles: [],
@@ -687,9 +689,17 @@ export default {
       this.badgeCounts = {}
     },
 
-    refreshAfterUpdate() {
+    async refreshAfterUpdate() {
+      this.refreshingForUpdate = true
       this.newUpdate = false
-      window.location.reload()
+      try {
+        await updateServiceWorker()
+        window.location.reload()
+      } catch (error) {
+        console.error('Error checking for a service worker update:', error)
+        this.newUpdate = true
+        this.refreshingForUpdate = false
+      }
     },
 
     async getSummary() {

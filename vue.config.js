@@ -5,6 +5,7 @@ module.exports = defineConfig({
     pwa: {
         workboxOptions: {
             skipWaiting : true,
+            clientsClaim: true,
             maximumFileSizeToCacheInBytes: 50000000
         },
         manifestPath: 'manifest.json',
